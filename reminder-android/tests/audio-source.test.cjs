@@ -1,0 +1,17 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const base='app/src/main/java/kz/structure/reminder/';
+const receiver=fs.readFileSync(base+'AlarmReceiver.java','utf8'),audio=fs.readFileSync(base+'AlarmSound.java','utf8');
+assert.ok(receiver.includes('AlarmSound.play(c,ch,window,finish)'),'every delivered alarm, including snooze, uses the player');
+assert.equal((receiver.match(/goAsync\(\)/g)||[]).length,1,'sound and overlay share one receiver completion');
+assert.ok(receiver.includes('AtomicInteger(overlay?2:1)'),'both asynchronous branches finish before receiver release');
+assert.ok(!receiver.includes('playDuringCall'),'no second competing audio path');
+assert.ok(receiver.includes('new Notification.Builder(c,window.getId())'));
+assert.ok(audio.includes('channel.setSound(null,null)'),'default window does not duplicate sound');
+for(const required of ['player.setWakeMode','player.setOnCompletionListener','player.setOnErrorListener','handler.postDelayed(timeout,4500)','player.prepareAsync()','player.release()','deliveryDone.run()'])assert.ok(audio.includes(required),required);
+assert.ok(!audio.includes('setStreamVolume'),'never change user volume');
+assert.ok(audio.includes('source.getSound()'),'respect selected source sound');
+assert.ok(!audio.includes('setBypassDnd'),'never change DND');
+assert.ok(audio.includes('if(source.getImportance()<NotificationManager.IMPORTANCE_HIGH)return source;'),'low source does not ratchet window channel');
+assert.ok(audio.includes('PRIORITY_CATEGORY_ALARMS'),'respect user DND alarm exception');
+assert.ok(audio.includes('getConsolidatedNotificationPolicy()'),'use effective DND policy on current Android');
+console.log('PASS audio delivery, bounded cleanup, notification ownership and user settings');

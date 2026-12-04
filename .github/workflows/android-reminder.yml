@@ -26,6 +26,8 @@ jobs:
           mkdir -p /tmp/alarm-tests
           javac -d /tmp/alarm-tests app/src/main/java/kz/structure/reminder/AlarmPolicy.java tests/AlarmPolicyTest.java
           java -cp /tmp/alarm-tests kz.structure.reminder.AlarmPolicyTest
+          javac -encoding UTF-8 -d /tmp/alarm-tests app/src/main/java/kz/structure/reminder/AlarmSoundPolicy.java tests/AlarmSoundPolicyTest.java
+          java -cp /tmp/alarm-tests kz.structure.reminder.AlarmSoundPolicyTest
       - name: Prepare Android SDK
         shell: bash
         run: |
